@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta content="width=device-width,initial-scale=1" name="viewport">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文件管理</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+</head>
+<body>
+<header><h1>文件管理面板</h1>
+    <nav>
+        <a href="{{ url_for('views.index') }}">首页</a>
+        <form action="{{ url_for('views.admin_logout') }}" method="post" style="display:inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button>登出</button>
+        </form>
+    </nav>
+</header>
+<main><h2>文件管理</h2>
+    {% with messages = get_flashed_messages() %}{% for message in messages %}<p>{{ message }}</p>{% endfor %}{% endwith %}
+    <form method="get"><input name="q" placeholder="搜索文件名" value="{{ q }}"><select name="sort">
+        <option value="uploaded_at" {% if sort == 'uploaded_at' %}selected{% endif %}>上传时间</option>
+        <option value="filename" {% if sort == 'filename' %}selected{% endif %}>文件名</option>
+        <option value="size" {% if sort == 'size' %}selected{% endif %}>文件大小</option>
+        <option value="uploader_ip" {% if sort == 'uploader_ip' %}selected{% endif %}>上传者 IP</option>
+    </select><select name="direction" aria-label="排序方向">
+        <option value="desc" {% if direction == 'desc' %}selected{% endif %}>降序</option>
+        <option value="asc" {% if direction == 'asc' %}selected{% endif %}>升序</option>
+    </select>
+        <button>搜索/排序</button>
+    </form>
+    <table border="1" cellpadding="6">
+        <thead>
+        <tr>
+            <th>序号</th>
+            <th>文件</th>
+            <th>大小</th>
+            <th>上传时间</th>
+            <th>上传者 IP</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for file in files %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>
+                <a href="{{ url_for('views.download_file', filename=file.filename) }}">{{ file.filename }}</a>
+                <form action="{{ url_for('views.rename_file', filename=file.filename) }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input name="new_name" required value="{{ file.filename }}">
+                    <button>改名</button>
+                </form>
+            </td>
+            <td>{{ file.size|human_size }}</td>
+            <td>{{ file.uploaded_at }}</td>
+            <td>{{ file.uploader_ip or '—' }}</td>
+            <td>
+                <form action="{{ url_for('views.delete_file', filename=file.filename) }}" method="post" onsubmit="return confirm('确定删除？')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button>删除</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>酷炫 CSS 圣诞树</title>
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --tree-color: #0f5132;
+            --tree-light: #20c997;
+            --star-color: #ffd700;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #1e293b 0%, #000000 100%);
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* 飘雪背景效果 */
+        .snow-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: 
+                radial-gradient(4px 4px at 10% 10%, #fff 50%, transparent 0),
+                radial-gradient(6px 6px at 20% 30%, #fff 50%, transparent 0),
+                radial-gradient(3px 3px at 40% 70%, #fff 50%, transparent 0),
+                radial-gradient(4px 4px at 60% 20%, #fff 50%, transparent 0),
+                radial-gradient(5px 5px at 80% 60%, #fff 50%, transparent 0),
+                radial-gradient(3px 3px at 90% 80%, #fff 50%, transparent 0);
+            background-size: 500px 500px;
+            animation: fall 10s linear infinite;
+            opacity: 0.6;
+            z-index: 1;
+        }
+
+        /* 圣诞树主容器 */
+        .tree-container {
+            position: relative;
+            width: 300px;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            z-index: 10;
+            filter: drop-shadow(0 0 20px rgba(32, 201, 151, 0.3));
+        }
+
+        /* 星星 */
+        .star {
+            position: absolute;
+            top: -30px;
+            width: 40px;
+            height: 40px;
+            background: var(--star-color);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            z-index: 20;
+            animation: twinkle 1.5s infinite alternate;
+            box-shadow: 0 0 30px var(--star-color);
+        }
+
+        /* 树的层级 - 使用边框制作三角形 */
+        .layer {
+            position: relative;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-radius: 50%; /* 让边缘稍微圆润一点 */
+        }
+
+        .layer-1 {
+            border-width: 0 60px 80px 60px;
+            border-color: transparent transparent var(--tree-color) transparent;
+            margin-bottom: -40px;
+            z-index: 3;
+            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.5));
+        }
+
+        .layer-2 {
+            border-width: 0 80px 100px 80px;
+            border-color: transparent transparent var(--tree-color) transparent;
+            margin-bottom: -50px;
+            z-index: 2;
+            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.5));
+        }
+
+        .layer-3 {
+            border-width: 0 110px 130px 110px;
+            border-color: transparent transparent var(--tree-color) transparent;
+            z-index: 1;
+            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.5));
+        }
+        
+        /* 给树叶加点渐变和纹理 */
+        .layer::after {
+            content: '';
+            position: absolute;
+            left: -110px;
+            top: 0;
+            width: 220px;
+            height: 100%;
+            /* 模拟光照 */
+            background: linear-gradient(90deg, transparent 40%, rgba(255,255,255,0.1) 50%, transparent 60%);
+            transform: translateY(20px);
+            pointer-events: none;
+        }
+
+        /* 树干 */
+        .trunk {
+            width: 40px;
+            height: 50px;
+            background: linear-gradient(90deg, #5d4037, #3e2723);
+            border-radius: 0 0 5px 5px;
+            z-index: 0;
+            margin-top: -10px;
+        }
+
+        /* 装饰彩灯链 - 螺旋缠绕效果模拟 */
+        .lights {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .light {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #fff;
+            animation: flash 2s infinite;
+        }
+
+        /* 手动定位一些灯泡 */
+        .light:nth-child(1) { top: 70px; left: 140px; background: #ff5252; animation-delay: 0s; }
+        .light:nth-child(2) { top: 110px; left: 110px; background: #448aff; animation-delay: 0.5s; }
+        .light:nth-child(3) { top: 130px; left: 160px; background: #ffd740; animation-delay: 1s; }
+        .light:nth-child(4) { top: 180px; left: 90px; background: #e040fb; animation-delay: 1.5s; }
+        .light:nth-child(5) { top: 200px; left: 150px; background: #69f0ae; animation-delay: 0.2s; }
+        .light:nth-child(6) { top: 210px; left: 200px; background: #ff5252; animation-delay: 0.7s; }
+        .light:nth-child(7) { top: 270px; left: 70px; background: #448aff; animation-delay: 1.2s; }
+        .light:nth-child(8) { top: 280px; left: 130px; background: #ffd740; animation-delay: 1.7s; }
+        .light:nth-child(9) { top: 290px; left: 220px; background: #e040fb; animation-delay: 0.4s; }
+
+        /* 底部文字 */
+        .text {
+            position: absolute;
+            bottom: -60px;
+            color: #fff;
+            font-size: 2em;
+            font-weight: bold;
+            text-shadow: 0 0 10px #ff5252, 0 0 20px #ff5252;
+            letter-spacing: 2px;
+            animation: glow-text 3s infinite alternate;
+        }
+
+        /* 动画定义 */
+        @keyframes fall {
+            0% { background-position: 0 0; }
+            100% { background-position: 50px 500px; }
+        }
+
+        @keyframes twinkle {
+            0% { transform: scale(1); filter: drop-shadow(0 0 10px gold); opacity: 0.8; }
+            100% { transform: scale(1.2) rotate(5deg); filter: drop-shadow(0 0 25px gold); opacity: 1; }
+        }
+
+        @keyframes flash {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 5px currentColor; opacity: 1; }
+            50% { transform: scale(0.8); box-shadow: 0 0 0 transparent; opacity: 0.5; }
+        }
+
+        @keyframes glow-text {
+            0% { text-shadow: 0 0 10px #ff5252; transform: scale(1); }
+            100% { text-shadow: 0 0 20px #ff5252, 0 0 40px #ff5252; transform: scale(1.05); }
+        }
+
+        /* 鼠标悬停时的微交互 */
+        .tree-container:hover .star {
+            animation-duration: 0.5s;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 飘雪层 -->
+    <div class="snow-container"></div>
+
+    <!-- 圣诞树容器 -->
+    <div class="tree-container">
+        <!-- 星星 -->
+        <div class="star"></div>
+        
+        <!-- 树的层级 -->
+        <div class="layer layer-1"></div>
+        <div class="layer layer-2"></div>
+        <div class="layer layer-3"></div>
+        
+        <!-- 树干 -->
+        <div class="trunk"></div>
+
+        <!-- 彩灯 -->
+        <div class="lights">
+            <div class="light"></div>
+            <div class="light"></div>
+            <div class="light"></div>
+            <div class="light"></div>
+            <div class="light"></div>
+            <div class="light"></div>
+            <div class="light"></div>
+            <div class="light"></div>
+            <div class="light"></div>
+        </div>
+
+        <!-- 祝福文字 -->
+        <div class="text">Merry Christmas</div>
+    </div>
+
+</body>
+</html>

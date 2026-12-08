@@ -1,0 +1,8 @@
+<footer>
+    {% if fun_links %}
+    <p> 好玩的：
+        {% for item in fun_links %}<a href="{{ url_for('views.extra_file', filename=item.filename) }}">{{ item.title }}</a>{% if not loop.last %} • {% endif %}{% endfor %}
+    </p>
+    {% endif %}
+    <p> Acmida の 文件管理系统 </p>
+</footer>

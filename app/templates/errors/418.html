@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>418 - I'm a teapot</title>
+    <link href="{{ url_for('static', filename='errors.css') }}" rel="stylesheet">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+</head>
+<body>
+<main class="card"><p class="eyebrow">茶壶模式 · 418</p><img
+        alt="418" src="{{ url_for('static', filename='images/response-codes/418.webp') }}">
+    <h1>I'm a teapot</h1>
+    <p class="message">服务器用茶壶的身份回应了这个请求。</p><a class="home" href="{{ url_for('views.index') }}">返回首页</a>
+    <p class="credit">页面插图由 <a href="https://github.com/SAWARATSUKI/KawaiiLogos" rel="noopener noreferrer" target="_blank">SAWARATSUKI</a> 创作，来自 KawaiiLogos 的 ResponseCode 系列。此图为二次创作，并非相关服务或机构的官方标志。</p></main>
+</body>
+</html>

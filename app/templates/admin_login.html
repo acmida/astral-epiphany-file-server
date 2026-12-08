@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta content="width=device-width,initial-scale=1" name="viewport">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员验证</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+</head>
+<body>
+<main><h1>管理员验证</h1>{% if error %}<p>{{ error }}</p>{% endif %}
+    <form action="{{ url_for('views.admin') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>管理员密码 <input autofocus name="password" required type="password"></label>
+        <button type="submit">验证并进入管理页</button>
+    </form>
+    <p><a href="{{ url_for('views.index') }}">返回首页</a></p></main>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta content="width=device-width,initial-scale=1" name="viewport">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文件重名</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+</head>
+<body>
+<main><h1>已存在同名文件</h1>
+    <p>{{ filename }}</p>
+    <form action="{{ url_for('views.upload') }}" enctype="multipart/form-data" method="post"><input name="upload" required type="file">
+        <button name="collision" value="replace">替代现有文件</button>
+        <button name="collision" value="rename">自动改名后上传</button>
+        <a href="{{ url_for('views.index') }}">取消</a></form>
+</main>
+</body>
+</html>

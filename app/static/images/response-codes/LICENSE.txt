@@ -1,0 +1,41 @@
+响应码图片使用说明
+==================
+
+本目录中的 403.webp、404.webp、418.webp、500.webp 和 503.webp 源自
+SAWARATSUKI 的 GitHub 仓库 KawaiiLogos：
+https://github.com/SAWARATSUKI/KawaiiLogos
+
+这些图片属于 ResponseCode 系列的二次创作，不是对应服务、组织或机构的官方标志。
+它们不适用本项目根目录的 MIT License，仍受原作者为 KawaiiLogos 及该系列
+规定的专有许可条款约束。
+
+根据原仓库 README 中的 Response Codes 特别条款，这组状态码图片可用于网站展示，
+包括已实现盈利或商业化的网站。但使用这些图片制作的作品不得出售。原作者禁止将
+仓库内容用于 AI 模型训练，以及原作者认定为与 AI 等同的用途。
+
+以上为条款摘要，不构成对许可范围的扩展或替代。完整且权威的条款请以原仓库
+README 为准：https://github.com/SAWARATSUKI/KawaiiLogos
+
+------------------------------------------------------------
+
+Response-code image terms
+=========================
+
+The 403.webp, 404.webp, 418.webp, 500.webp, and 503.webp files in this
+directory originate from SAWARATSUKI's GitHub repository, KawaiiLogos:
+https://github.com/SAWARATSUKI/KawaiiLogos
+
+These images are derivative works in the ResponseCode series. They are not
+official logos of the corresponding services, organizations, or institutions.
+They are not covered by the MIT License in this project's root directory and
+remain subject to the author's proprietary terms for KawaiiLogos and this series.
+
+Under the repository README's specific terms for Response Codes, these images
+may be displayed on websites, including monetized or commercial websites.
+Works made using these images may not be sold. The author prohibits use of the
+repository's contents for AI model training or for uses the author considers
+equivalent to AI.
+
+This is a summary and does not extend or replace the license. The complete and
+authoritative terms are in the original repository README:
+https://github.com/SAWARATSUKI/KawaiiLogos

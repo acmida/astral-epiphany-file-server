@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>500 - 服务器错误</title>
+    <link href="{{ url_for('static', filename='errors.css') }}" rel="stylesheet">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+</head>
+<body>
+<main class="card"><p class="eyebrow">服务器遇到问题 · 500</p><img
+        alt="500" src="{{ url_for('static', filename='images/response-codes/500.webp') }}">
+    <h1>服务器内部错误</h1>
+    <p class="message">服务器处理请求时遇到问题，请稍后再试。</p><a class="home" href="{{ url_for('views.index') }}">返回首页</a>
+    <p class="credit">页面插图由 <a href="https://github.com/SAWARATSUKI/KawaiiLogos" rel="noopener noreferrer" target="_blank">SAWARATSUKI</a> 创作，来自 KawaiiLogos 的 ResponseCode 系列。此图为二次创作，并非相关服务或机构的官方标志。</p></main>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# IDE
+.idea/
+
+# 数据库
+data/
+*.sqlite3
+
+# 上传文件夹
+app/uploads/*
+!app/uploads/.gitkeep
+
+# 本地文件
+app/extras/*
+!app/extras/.gitkeep
+!app/extras/links.json
+!app/extras/1225.html
+
+# env环境
+.env
+.env.*
+!.env.example
+
+# 系统缓存
+Thumbs.db
+.DS_Store
+
+# 容器
+Dockerfile
+
+# 检查
+*-report*.txt

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文件管理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+</head>
+<body>
+    <header>
+        <h1>文件管理系统</h1>
+        <nav>
+            <a href="{{ url_for('views.index') }}">首页</a>
+            <a href="{{ url_for('views.admin') }}">管理</a>
+        </nav>
+    </header>
+
+    <main>
+        <h2>上传文件</h2>
+        <form id="uploadForm" action="{{ url_for('views.upload') }}" method="post" enctype="multipart/form-data">
+            <input id="uploadInput" type="file" name="upload" multiple required>
+            <button id="uploadButton" type="submit">上传</button>
+        </form>
+        <section id="uploadStatus" aria-live="polite" hidden>
+            <progress id="uploadProgress" max="100" value="0" style="display:block;width:min(100%,420px);margin:12px 0;"></progress>
+            <span id="uploadProgressText">等待上传</span>
+            <button id="cancelUpload" type="button">取消上传</button>
+            <ul id="uploadFileStatuses"></ul>
+            <button id="reloadAfterUpload" type="button" hidden>刷新文件列表</button>
+        </section>
+        <section id="uploadConflict" aria-live="polite" hidden>
+            <p id="uploadConflictText"></p>
+            <button id="replaceUpload" type="button">替代现有文件</button>
+            <button id="renameUpload" type="button">自动改名后上传</button>
+            <button id="cancelConflict" type="button">取消</button>
+        </section>
+
+        {% with messages = get_flashed_messages() %}{% for message in messages %}<p>{{ message }}</p>{% endfor %}{% endwith %}
+        <h2>已上传的文件</h2>
+        <form method="get" action="{{ url_for('views.index') }}">
+            <label for="sort">排序方式</label>
+            <select id="sort" name="sort">
+                <option value="uploaded_at" {% if sort == 'uploaded_at' %}selected{% endif %}>上传时间</option>
+                <option value="filename" {% if sort == 'filename' %}selected{% endif %}>文件名</option>
+                <option value="size" {% if sort == 'size' %}selected{% endif %}>文件大小</option>
+            </select>
+            <select name="direction" aria-label="排序方向">
+                <option value="desc" {% if direction == 'desc' %}selected{% endif %}>降序</option>
+                <option value="asc" {% if direction == 'asc' %}selected{% endif %}>升序</option>
+            </select>
+            <button type="submit">排序</button>
+        </form>
+        <ul>
+            {% for file in files %}
+                <li>
+                    {{ loop.index }}. {{ file.size|human_size }}
+                    <a href="{{ url_for('views.download_file', filename=file.filename) }}">{{ file.filename }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    </main>
+
+    {% include '_footer.html' %}
+    <script>
+        (() => {
+            const form = document.getElementById('uploadForm');
+            const input = document.getElementById('uploadInput');
+            const status = document.getElementById('uploadStatus');
+            const progress = document.getElementById('uploadProgress');
+            const progressText = document.getElementById('uploadProgressText');
+            const conflict = document.getElementById('uploadConflict');
+            const conflictText = document.getElementById('uploadConflictText');
+            const uploadButton = document.getElementById('uploadButton');
+            const fileStatuses = document.getElementById('uploadFileStatuses');
+            const reloadButton = document.getElementById('reloadAfterUpload');
+            let activeRequest = null;
+            let selectedFiles = [];
+            let currentIndex = 0;
+            let stopped = false;
+            let completedBytes = 0;
+            let successfulCount = 0;
+            let failedCount = 0;
+            let skippedCount = 0;
+
+            const formatBytes = (bytes) => {
+                if (bytes < 1024) return `${bytes} B`;
+                const units = ['KB', 'MB', 'GB', 'TB'];
+                let value = bytes;
+                for (const unit of units) {
+                    value /= 1024;
+                    if (value < 1024 || unit === 'TB') {
+                        return `${value.toFixed(1).replace(/\.0$/, '')} ${unit}`;
+                    }
+                }
+            };
+
+            const setFileStatus = (index, text) => {
+                fileStatuses.children[index].textContent = `${selectedFiles[index].name}：${text}`;
+            };
+
+            const finishBatch = () => {
+                activeRequest = null;
+                uploadButton.disabled = false;
+                document.getElementById('cancelUpload').hidden = true;
+                reloadButton.hidden = false;
+                progress.value = 100;
+                const summary = `批量上传完成：成功 ${successfulCount} 个，失败 ${failedCount} 个，跳过 ${skippedCount} 个。`;
+                progressText.textContent = summary;
+                if (successfulCount > 0) {
+                    progressText.textContent += ' 即将刷新文件列表…';
+                    window.setTimeout(() => window.location.reload(), 1500);
+                }
+            };
+
+            const sendNextFile = () => {
+                if (stopped || currentIndex >= selectedFiles.length) {
+                    finishBatch();
+                    return;
+                }
+                sendFile();
+            };
+
+            const sendFile = (collision = '') => {
+                const selectedFile = selectedFiles[currentIndex];
+                if (!selectedFile || stopped) return;
+                const body = new FormData();
+                body.append('upload', selectedFile);
+                if (collision) body.append('collision', collision);
+
+                const xhr = new XMLHttpRequest();
+                activeRequest = xhr;
+                conflict.hidden = true;
+                status.hidden = false;
+                const percentBeforeCurrent = completedBytes / selectedFiles.reduce((sum, file) => sum + file.size, 0) * 100;
+                progress.value = percentBeforeCurrent;
+                setFileStatus(currentIndex, collision ? '正在按所选方式重新上传…' : '等待上传');
+                progressText.textContent = `正在上传第 ${currentIndex + 1}/${selectedFiles.length} 个：0%（${selectedFile.name}）`;
+                uploadButton.disabled = true;
+                xhr.open('POST', form.action);
+                xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+                xhr.upload.addEventListener('progress', (event) => {
+                    if (!event.lengthComputable) return;
+                    const percent = Math.round((event.loaded / event.total) * 100);
+                    const transferred = Math.min(selectedFile.size, Math.round(selectedFile.size * percent / 100));
+                    const totalBytes = selectedFiles.reduce((sum, file) => sum + file.size, 0);
+                    progress.value = totalBytes ? ((completedBytes + transferred) / totalBytes) * 100 : 100;
+                    progressText.textContent = `第 ${currentIndex + 1}/${selectedFiles.length} 个：${percent}%（${formatBytes(transferred)} / ${formatBytes(selectedFile.size)}）`;
+                });
+
+                xhr.addEventListener('load', () => {
+                    activeRequest = null;
+                    if (xhr.status === 409) {
+                        const result = JSON.parse(xhr.responseText);
+                        conflict.hidden = false;
+                        conflictText.textContent = `已存在同名文件“${result.filename}”，请选择处理方式。`;
+                        setFileStatus(currentIndex, '等待选择重名处理方式');
+                        return;
+                    }
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        successfulCount += 1;
+                        setFileStatus(currentIndex, '上传完成');
+                    } else {
+                        failedCount += 1;
+                        setFileStatus(currentIndex, `上传失败（HTTP ${xhr.status}）`);
+                    }
+                    completedBytes += selectedFile.size;
+                    currentIndex += 1;
+                    sendNextFile();
+                });
+
+                xhr.addEventListener('error', () => {
+                    activeRequest = null;
+                    failedCount += 1;
+                    setFileStatus(currentIndex, '网络错误，上传未完成');
+                    completedBytes += selectedFile.size;
+                    currentIndex += 1;
+                    sendNextFile();
+                });
+
+                xhr.addEventListener('abort', () => {
+                    activeRequest = null;
+                    uploadButton.disabled = false;
+                    stopped = true;
+                    setFileStatus(currentIndex, '已取消');
+                    for (let index = currentIndex + 1; index < selectedFiles.length; index += 1) {
+                        setFileStatus(index, '未上传（批次已取消）');
+                        skippedCount += 1;
+                    }
+                    progressText.textContent = '批次上传已取消。';
+                    document.getElementById('cancelUpload').hidden = true;
+                    reloadButton.hidden = false;
+                });
+
+                xhr.send(body);
+            };
+
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                selectedFiles = Array.from(input.files);
+                if (!selectedFiles.length) return;
+                currentIndex = 0;
+                stopped = false;
+                completedBytes = 0;
+                successfulCount = 0;
+                failedCount = 0;
+                skippedCount = 0;
+                fileStatuses.replaceChildren(...selectedFiles.map((file) => {
+                    const item = document.createElement('li');
+                    item.textContent = `${file.name}：排队中`;
+                    return item;
+                }));
+                document.getElementById('cancelUpload').hidden = false;
+                reloadButton.hidden = true;
+                sendNextFile();
+            });
+
+            document.getElementById('replaceUpload').addEventListener('click', () => sendFile('replace'));
+            document.getElementById('renameUpload').addEventListener('click', () => sendFile('rename'));
+            document.getElementById('cancelConflict').addEventListener('click', () => {
+                conflict.hidden = true;
+                skippedCount += 1;
+                setFileStatus(currentIndex, '已跳过');
+                completedBytes += selectedFiles[currentIndex].size;
+                currentIndex += 1;
+                sendNextFile();
+            });
+            document.getElementById('cancelUpload').addEventListener('click', () => {
+                stopped = true;
+                if (activeRequest) {
+                    activeRequest.abort();
+                    return;
+                }
+                conflict.hidden = true;
+                for (let index = currentIndex; index < selectedFiles.length; index += 1) {
+                    setFileStatus(index, '未上传（批次已取消）');
+                    skippedCount += 1;
+                }
+                finishBatch();
+            });
+            reloadButton.addEventListener('click', () => window.location.reload());
+        })();
+    </script>
+</body>
+</html>
