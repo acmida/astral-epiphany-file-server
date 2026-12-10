@@ -1,0 +1,6 @@
+# requirements-test.txt
+
+-r requirements.txt
+pytest
+pytest-cov
+ruff

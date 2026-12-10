@@ -1,9 +1,11 @@
 # app/__init__.py
 
 from datetime import timedelta
+
 from flask import Flask, render_template
 
 from config import Config
+
 from .views import init_storage, views
 
 
@@ -20,9 +22,13 @@ def human_size(size):
             return f"{value:.1f}".rstrip('0').rstrip('.') + f' {unit}'
 
 
-def create_app():
+def create_app(test_config=None):
     app = Flask(__name__)
     app.config.from_object(Config)
+
+    if test_config is not None:
+        app.config.update(test_config)
+
     app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(
         hours=app.config['ADMIN_SESSION_HOURS']
     )

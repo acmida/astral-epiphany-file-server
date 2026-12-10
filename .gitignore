@@ -34,3 +34,8 @@ Dockerfile
 
 # 检查
 *-report*.txt
+
+# 测试缓存与覆盖率报告
+.pytest_cache/
+.coverage
+htmlcov/
