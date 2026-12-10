@@ -1,18 +1,29 @@
 # app/views.py
 
-from datetime import datetime
-from functools import wraps
-from datetime import timezone
+import hmac
+import json
 import os
+import secrets
 import sqlite3
 import time
-import hmac
-import secrets
-import json
+from datetime import UTC, datetime
+from functools import wraps
 
-from .utils import sanitize_filename, is_safe_inline_media
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    session,
+    url_for,
+)
 
-from flask import (Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, send_from_directory, session, url_for)
+from .utils import is_safe_inline_media, sanitize_filename
 
 views = Blueprint('views', __name__)
 # 进程内按 IP 记录登录失败时间戳；纯内存，多 worker 不共享（生产建议 workers=1）
@@ -56,7 +67,7 @@ def _fun_links():
 @views.app_context_processor
 def inject_globals():
     # 每次渲染模板都会读一次清单文件，I/O 很轻，但不要往这里加重逻辑
-    return dict(csrf_token=_get_csrf_token, fun_links=_fun_links())
+    return {'csrf_token': _get_csrf_token, 'fun_lonks': _fun_links()}
 
 
 def _connect():
@@ -103,7 +114,7 @@ def init_storage(app):
                 (
                     name,
                     datetime.fromtimestamp(os.path.getmtime(path),
-                    tz=timezone.utc).isoformat(timespec='seconds'),
+                    tz=UTC).isoformat(timespec='seconds'),
                     os.path.getsize(path),
                     None
                 )
@@ -248,7 +259,7 @@ def upload():
         conn.execute('''INSERT INTO files(filename, uploaded_at, size, uploader_ip)
             VALUES (?, ?, ?, ?) ON CONFLICT(filename) DO UPDATE SET
             uploaded_at=excluded.uploaded_at, size=excluded.size, uploader_ip=excluded.uploader_ip''',
-                    (name, datetime.now(tz=timezone.utc).isoformat(timespec='seconds'), os.path.getsize(path), request.remote_addr))
+                    (name, datetime.now(tz=UTC).isoformat(timespec='seconds'), os.path.getsize(path), request.remote_addr))
         conn.commit()
     flash('上传完成。')
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
