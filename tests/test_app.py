@@ -22,3 +22,8 @@ def test_404_error_page(client):
 def test_wsgi_entry_importable():
     import run
     assert run.app is not None
+
+
+def filename():
+    import os
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests", "test_app.py")
