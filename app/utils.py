@@ -102,9 +102,17 @@ def sanitize_filename(filename):
     name = ''.join(chars).strip().rstrip(' .')
     if not name or not name.strip('.'):
         return ''
+    # 前文已拦截全点文件名，此处收敛以连续多个点开头的情况（如 "..txt" / "....png"）
+    stem = name.split('.', 1)[0].strip()
+    dots = len(name) - len(name.lstrip('.'))
+    if dots > 1 and not stem: # 放行正常的单点隐藏文件（如 ".gitignore"）
+        ext = name.lstrip('.')
+        if ext:
+            name = '_.' + ext
+        else:
+            name = '_'
     # 命中保留名时加 "_" 前缀而不是拒绝上传，兼顾可用性与原名辨识度（upper 对齐 Windows 大小写不敏感）
-    stem = name.split('.', 1)[0].strip().upper()
-    if stem in _WINDOWS_RESERVED_NAMES:
+    if stem.upper() in _WINDOWS_RESERVED_NAMES:
         name = '_' + name
     return _truncate_filename(name)
 
