@@ -24,6 +24,10 @@ from app.utils import (
         ('... . ', ''),
         ('报告 2026.pdf', '报告 2026.pdf'),
         ('.gitignore', '.gitignore'),
+        ('...txt', '_.txt'),
+        ('.......text...txt','_.text...txt'),
+        ('.......text...','_.text'),
+        ('...AUX','_.AUX'),
         ('cafe\u0301.txt', 'caf\u00e9.txt'),
         ('../../etc/passwd', 'passwd'),
         ('..\\..\\Windows\\win.ini', 'win.ini'),
@@ -88,10 +92,10 @@ def test_sanitize_filename_drops_oversized_extension():
     assert _utf16_units(result) == _MAX_FILENAME_UNITS
 
 
-#def test_sanitize_filename_truncation_fallback_stem():
+def test_sanitize_filename_truncation_fallback_stem():
     """主名截断并清理末尾点/空格后为空时，使用下划线兜底。"""
-    #raw = '.' * 180 + '.txt'
-    #assert sanitize_filename(raw) == '_.txt'
+    raw = '.' * 180 + '.txt'
+    assert sanitize_filename(raw) == '_.txt'
 
 
 @pytest.mark.parametrize(
