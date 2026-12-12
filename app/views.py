@@ -67,7 +67,7 @@ def _fun_links():
 @views.app_context_processor
 def inject_globals():
     # 每次渲染模板都会读一次清单文件，I/O 很轻，但不要往这里加重逻辑
-    return {'csrf_token': _get_csrf_token, 'fun_lonks': _fun_links()}
+    return {'csrf_token': _get_csrf_token, 'fun_links': _fun_links()}
 
 
 def _connect():
