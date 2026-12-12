@@ -5,7 +5,7 @@ import secrets
 
 
 class Config:
-    APP_VERSION = '0.3.0'
+    APP_VERSION = '0.3.1-dev'
 
     # 未传入 SECRET_KEY 时会随机生成：重启或仅单进程外部署会导致现有登录态与 CSRF 失效
     SECRET_KEY = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
